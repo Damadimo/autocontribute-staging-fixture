@@ -1,0 +1,34 @@
+name: Fixture CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Apply lifecycle failure fixture
+        env:
+          FORCE_FAILURE: ${{ vars.FIXTURE_FORCE_CI_FAILURE }}
+        run: |
+          if [[ "$FORCE_FAILURE" == "true" ]]; then
+            echo "Fixture CI failure requested for an explicit lifecycle drill" >&2
+            exit 1
+          fi
+      - name: Lint
+        run: python tools/lint.py
+      - name: Check annotations
+        run: python tools/typecheck.py
+      - name: Run unit tests
+        run: python -m unittest discover -s tests/unit -v
+      - name: Run integration tests
+        run: python -m unittest discover -s tests/integration -v
