@@ -8,6 +8,6 @@ def parse_port(value: str) -> int:
     except ValueError as error:
         raise ValueError("port must be a base-10 integer") from error
 
-    if not 1 <= port <= 65_536:
+    if not 1 <= port <= 65_535:
         raise ValueError("port must be between 1 and 65535")
     return port
